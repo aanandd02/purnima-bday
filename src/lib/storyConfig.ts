@@ -17,6 +17,7 @@ export const storyConfig = {
     firstMeet: "2026-08-09",       // 9 August 2026 — first real meeting
     familyApproval: "2026-10-09",  // 9 October 2026 — families said yes
     firstILoveYou: "2026-10-17 01:51", // 17 October 2026, 1:51 AM — Purnima said "I Love You" ❤️
+    cakeCutting: "2026-10-18 19:35",   // 18 October 2026, 7:35 PM — Cut the cake with love 🎂❤️
   },
 
   heroPhoto: "/media/photos/hero-01.jpg",
@@ -73,10 +74,10 @@ export const storyConfig = {
         description: "On 17 October at 1:51 AM, in the quiet stillness just before your birthday, words spoken straight from the heart made our bond even more special and complete. A precious moment of pure warmth, trust, and a lifelong promise to cherish each other forever ❤️✨",
       },
       {
-        date: "18 October 2026",
-        icon: "✨",
-        label: "Today - Your Birthday 🎂❤️",
-        description: "And today, a day that is entirely and beautifully all about you! Happy Birthday my love 🎂💖✨",
+        date: "18 October 2026 · 7:35 PM",
+        icon: "🎂",
+        label: "The Cake Cutting Celebration ✨",
+        description: "On 18 October at exactly 7:35 PM, you cut the cake sent with all my heart and celebrated your special day. Seeing you smile and celebrate made every single prayer and moment worth it ❤️🎂✨",
       },
     ],
     ctaLabel: "Continue",
@@ -212,6 +213,8 @@ And then came 9 October. That unforgettable day when both our families happily s
 
 And then, on 17 October at 1:51 AM... in the quiet stillness of the night right before your birthday, you gave me the most magical moment of my entire life — when you spoke straight from your heart and expressed how much I mean to you. In that single breath, my whole world stopped. My heart raced, and I felt a warmth and happiness so deep that words can never capture it. That beautiful moment and your pure feelings are etched into my soul for eternity ❤️💫.
 
+And then, on 18 October at 7:35 PM... seeing you cut the birthday cake I sent with all my love, and celebrating your special day with that pure, radiant smile — that moment made my whole world complete. Even across the distance, my heart was right there beside you, clapping, smiling, and praying for your happiness forever ❤️🎂✨.
+
 Having you by my side is the greatest gift of my life. You are my calm, my happiness, and my forever. I promise to always cherish you, protect your smile, and love you with all my heart through every single chapter of our lives ❤️✨.`,
     closing: "Forever and always yours,",
     signature: "The one who prayed for you at Bade Hanuman Ji 🌹❤️",
@@ -228,6 +231,46 @@ Having you by my side is the greatest gift of my life. You are my calm, my happi
   celebration: {
     mainText: "HAPPY BIRTHDAY",
     name: "Purnima",
+  },
+
+  // ── After Celebration (The 7:35 PM Real Moments) ─────────
+  afterCelebration: {
+    badge: "18 October 2026 · 7:35 PM",
+    title: "The Cake Cutting",
+    subtitle: "When you cut the cake sent with all my love ❤️",
+    note: "18 October ki shaam 7:35 baje, jab aapne mere bheje huye cake ko cut kiya aur celebrate kiya... wo pal dil mein hamesha ke liye freeze ho gaya ✨",
+    photos: [
+      {
+        src: "/media/after-celebration/celebration-01.jpg",
+        caption: "18 Oct · 7:35 PM — Pure joy and that priceless smile ❤️",
+        label: "01",
+      },
+      {
+        src: "/media/after-celebration/celebration-02.jpg",
+        caption: "Cutting the cake sent with all my love 🎂✨",
+        label: "02",
+      },
+      {
+        src: "/media/after-celebration/celebration-03.jpg",
+        caption: "Radiant, happy, and celebrating your special day 💕",
+        label: "03",
+      },
+      {
+        src: "/media/after-celebration/celebration-04.jpg",
+        caption: "A celebration of you, today and forever 🌹",
+        label: "04",
+      },
+      {
+        src: "/media/after-celebration/celebration-05.jpg",
+        caption: "Every single moment with you is a blessing 🕊️🤍",
+        label: "05",
+      },
+      {
+        src: "/media/after-celebration/celebration-06.jpg",
+        caption: "Our first birthday celebrated together — the beginning of forever ✨💍",
+        label: "06",
+      },
+    ],
   },
 
   // ── Papa's Blessing (Dedicated, deeply emotional sacred scene) ─

@@ -417,7 +417,7 @@ export function CelebrationScene({ onContinue }: CelebrationSceneProps) {
                   whileTap={{ scale: 0.96 }}
                   onClick={onContinue}
                 >
-                  A Special Blessing For You 🕊️🤍
+                  Our 7:35 PM Celebration Moments 🎂✨
                 </motion.button>
               </motion.div>
             )}

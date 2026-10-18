@@ -14,15 +14,12 @@ interface CakeSceneProps {
 export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
   const [candlesBlown, setCandlesBlown] = useState(false);
   const [isBlowing, setIsBlowing] = useState(false);
-  const [micAsked, setMicAsked] = useState(false);
-  const [listening, setListening] = useState(false);
   const [isMuted, setIsMuted] = useState(!audioEnabled);
 
   const burnAudioRef = useRef<HTMLAudioElement | null>(null);
   const blowAudioRef = useRef<HTMLAudioElement | null>(null);
   const candlesBlownRef = useRef(false);
   const isMutedRef = useRef(!audioEnabled);
-  const micRef = useRef<MediaStream | null>(null);
 
   // Sync mute ref
   useEffect(() => {
@@ -82,9 +79,6 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
         blowAudioRef.current.pause();
         blowAudioRef.current.currentTime = 0;
         blowAudioRef.current = null;
-      }
-      if (micRef.current) {
-        micRef.current.getTracks().forEach((t) => t.stop());
       }
     };
   }, []);
@@ -158,63 +152,9 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
       setIsBlowing(false);
     }, 700);
 
-    // Stop microphone if active
-    if (micRef.current) {
-      micRef.current.getTracks().forEach((t) => t.stop());
-      micRef.current = null;
-      setListening(false);
-    }
-
     // Advance to next celebration scene after full animation moment
-    setTimeout(onBlown, 2800);
+    setTimeout(onBlown, 3400);
   }, [onBlown]);
-
-  // Microphone blow detection
-  const startMicDetection = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micRef.current = stream;
-      setListening(true);
-
-      const ctx = new AudioContext();
-      const source = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      source.connect(analyser);
-
-      const dataArray = new Uint8Array(analyser.frequencyBinCount);
-      let checks = 0;
-
-      const check = () => {
-        analyser.getByteFrequencyData(dataArray);
-        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-        if (avg > 42) {
-          blowCandles();
-          stream.getTracks().forEach((t) => t.stop());
-          ctx.close();
-          return;
-        }
-        checks++;
-        if (checks < 400 && !candlesBlownRef.current) {
-          requestAnimationFrame(check);
-        } else {
-          stream.getTracks().forEach((t) => t.stop());
-          ctx.close();
-          setListening(false);
-        }
-      };
-      requestAnimationFrame(check);
-    } catch {
-      setMicAsked(true); // permission denied — fallback
-    }
-  };
-
-  const handleMicOrTap = () => {
-    if (!micAsked && !listening && !candlesBlown) {
-      setMicAsked(true);
-      startMicDetection();
-    }
-  };
 
   const toggleSound = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -314,8 +254,16 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="flex flex-col items-center gap-1.5 pt-4"
+          className="flex flex-col items-center gap-1.5 pt-4 text-center"
         >
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-gold/30 bg-gold/5 backdrop-blur-md mb-0.5">
+            <span
+              className="text-[10px] tracking-[0.25em] text-gold uppercase font-medium"
+              style={{ fontFamily: "var(--sans)" }}
+            >
+              {candlesBlown ? "✨ Celebrated · 18 Oct, 7:35 PM ✨" : "✨ The Birthday Cake · 18 Oct ✨"}
+            </span>
+          </div>
           <p
             className="text-gold/80 text-[10px] tracking-[0.35em] uppercase font-medium"
             style={{ fontFamily: "var(--sans)" }}
@@ -564,22 +512,10 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
               <motion.button
                 className="btn-cinematic flex items-center justify-center gap-2"
                 whileTap={{ scale: 0.95 }}
-                onClick={() => {
-                  handleMicOrTap();
-                  blowCandles();
-                }}
+                onClick={blowCandles}
               >
-                <span>{listening ? "Blow now… 🎤" : "Tap to blow the candles ✨"}</span>
+                <span>Tap to cut the cake & make a wish 🎂✨</span>
               </motion.button>
-
-              {listening && (
-                <p
-                  className="text-cream/40 text-[11px] tracking-widest uppercase"
-                  style={{ fontFamily: "var(--sans)" }}
-                >
-                  or blow into your mic
-                </p>
-              )}
             </motion.div>
           ) : (
             <motion.div
@@ -587,7 +523,7 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
               initial={{ opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center gap-1.5 py-2"
+              className="flex flex-col items-center gap-1.5 py-2 text-center"
             >
               <p
                 style={{
@@ -600,11 +536,14 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
               >
                 Wish granted. ✨
               </p>
+              <p className="text-gold/90 text-[13px] font-serif italic max-w-[280px]">
+                7:35 PM — You cut the cake sent with all my love ❤️
+              </p>
               <p
-                className="text-cream/50 text-[11px] tracking-widest uppercase"
+                className="text-cream/50 text-[10px] tracking-widest uppercase mt-0.5"
                 style={{ fontFamily: "var(--sans)" }}
               >
-                May all your dreams come true
+                Celebrated with endless happiness
               </p>
             </motion.div>
           )}
