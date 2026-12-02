@@ -1,7 +1,5 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useCallback } from "react";
-import { audioManager } from "@/lib/audioManager";
 
 interface AudioControllerProps {
   enabled: boolean;

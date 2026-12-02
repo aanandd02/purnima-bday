@@ -12,12 +12,18 @@ interface MemorySceneProps {
 
 export function MemoryScene({ onContinue }: MemorySceneProps) {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [autoSlideshow, setAutoSlideshow] = useState(false);
 
   const mediaItems = birthdayConfig.memories.map((m) => ({
     src: asset(m.src),
     caption: m.caption,
     type: "image" as const,
   }));
+
+  const openViewer = (index: number, autoplay = false) => {
+    setAutoSlideshow(autoplay);
+    setViewerIndex(index);
+  };
 
   return (
     <>
@@ -29,7 +35,7 @@ export function MemoryScene({ onContinue }: MemorySceneProps) {
         }}
       >
         {/* Chapter Header */}
-        <div className="flex flex-col items-center pt-16 pb-6 px-6 text-center relative z-10">
+        <div className="flex flex-col items-center pt-20 pb-6 px-6 text-center relative z-10">
           <p
             className="text-gold/70 text-[10px] tracking-[0.35em] uppercase mb-2 font-medium"
             style={{ fontFamily: "var(--sans)" }}
@@ -54,18 +60,34 @@ export function MemoryScene({ onContinue }: MemorySceneProps) {
                 "linear-gradient(90deg, transparent, var(--gold), transparent)",
             }}
           />
-          {/* Subtitle / hint pill */}
-          <div
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] tracking-wider uppercase font-medium mt-1"
-            style={{
-              background: "rgba(212, 175, 55, 0.1)",
-              border: "1px solid rgba(212, 175, 55, 0.28)",
-              color: "var(--gold-light)",
-            }}
-          >
-            <span>{birthdayConfig.memories.length} Moments</span>
-            <span className="text-gold/50">•</span>
-            <span>Tap any photo to view</span>
+          {/* Subtitle / hint pill + Slideshow CTA */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+            <div
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] tracking-wider uppercase font-medium"
+              style={{
+                background: "rgba(212, 175, 55, 0.1)",
+                border: "1px solid rgba(212, 175, 55, 0.28)",
+                color: "var(--gold-light)",
+              }}
+            >
+              <span>{birthdayConfig.memories.length} Moments</span>
+              <span className="text-gold/50">•</span>
+              <span>Tap any photo</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openViewer(0, true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] tracking-wider uppercase font-semibold cursor-pointer transition-transform active:scale-95"
+              style={{
+                background: "rgba(124, 45, 62, 0.35)",
+                border: "1px solid rgba(220, 130, 150, 0.45)",
+                color: "#F8F3EC",
+              }}
+            >
+              <span>▶</span>
+              <span>Play Slideshow</span>
+            </button>
           </div>
         </div>
 
@@ -80,7 +102,7 @@ export function MemoryScene({ onContinue }: MemorySceneProps) {
               transition={{ duration: 0.4, delay: (i % 8) * 0.04 }}
               whileHover={{ y: -3, scale: 1.02 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setViewerIndex(i)}
+              onClick={() => openViewer(i, false)}
               className="group relative rounded-2xl overflow-hidden cursor-pointer select-none"
               style={{
                 aspectRatio: "3/4",
@@ -97,7 +119,7 @@ export function MemoryScene({ onContinue }: MemorySceneProps) {
                 priority={i < 4}
                 loading={i < 4 ? "eager" : "lazy"}
                 draggable={false}
-                className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                className="object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500"
                 sizes="(max-width: 430px) 50vw, 220px"
               />
 
@@ -177,7 +199,11 @@ export function MemoryScene({ onContinue }: MemorySceneProps) {
         <MediaViewer
           items={mediaItems}
           initialIndex={viewerIndex}
-          onClose={() => setViewerIndex(null)}
+          autoStartSlideshow={autoSlideshow}
+          onClose={() => {
+            setViewerIndex(null);
+            setAutoSlideshow(false);
+          }}
         />
       )}
     </>

@@ -307,7 +307,7 @@ export function LoverGate({ onUnlock }: LoverGateProps) {
                     letterSpacing: "0.05em",
                   }}
                 >
-                  This surprise won't be skipped that easily 😊
+                  This surprise won&rsquo;t be skipped that easily 😊
                 </p>
               </motion.div>
             ) : (

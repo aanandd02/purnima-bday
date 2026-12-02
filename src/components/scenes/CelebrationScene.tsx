@@ -15,18 +15,15 @@ export function CelebrationScene({ onContinue }: CelebrationSceneProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showVideo, setShowVideo] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [rainHearts, setRainHearts] = useState<{ id: number; left: number; delay: number; size: number; dur: number }[]>([]);
 
-  useEffect(() => {
-    const hearts = Array.from({ length: 18 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 96,
-      delay: Math.random() * 3,
-      size: 14 + Math.random() * 16,
-      dur: 3 + Math.random() * 3,
-    }));
-    setRainHearts(hearts);
-  }, []);
+  const rainHearts = Array.from({ length: 18 }, (_, i) => ({
+    id: i,
+    left: ((i * 23 + 7) % 92) + 2,
+    delay: (i % 6) * 0.55,
+    size: 14 + (i % 5) * 3,
+    dur: 3.4 + (i % 4) * 0.8,
+    repeatDelay: 1 + (i % 3) * 0.9,
+  }));
 
   // Reveal video automatically after 1.8s of birthday celebration fanfare
   useEffect(() => {
@@ -127,7 +124,7 @@ export function CelebrationScene({ onContinue }: CelebrationSceneProps) {
             duration: h.dur,
             delay: h.delay,
             repeat: Infinity,
-            repeatDelay: 1 + Math.random() * 3,
+            repeatDelay: h.repeatDelay,
             ease: "linear",
           }}
         >
@@ -150,7 +147,7 @@ export function CelebrationScene({ onContinue }: CelebrationSceneProps) {
       />
 
       <div
-        className="relative z-10 flex flex-col items-center justify-center gap-2.5 px-4 pt-6 pb-6 text-center w-full max-w-sm mx-auto"
+        className="relative z-10 flex flex-col items-center justify-center gap-2.5 px-4 pt-16 pb-8 text-center w-full max-w-sm mx-auto"
         style={{ minHeight: "var(--vh-screen)" }}
       >
         {/* Eyebrow Pill */}
@@ -410,6 +407,7 @@ export function CelebrationScene({ onContinue }: CelebrationSceneProps) {
 
                 {/* Continue button with Staggered Entrance */}
                 <motion.button
+                  type="button"
                   initial={{ opacity: 0, y: 14, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.65, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -417,7 +415,7 @@ export function CelebrationScene({ onContinue }: CelebrationSceneProps) {
                   whileTap={{ scale: 0.96 }}
                   onClick={onContinue}
                 >
-                  Our 7:35 PM Celebration Moments 🎂✨
+                  Our 7:35 PM Moments 🎂✨
                 </motion.button>
               </motion.div>
             )}

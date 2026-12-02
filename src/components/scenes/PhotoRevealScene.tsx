@@ -91,7 +91,7 @@ export function PhotoRevealScene({ onContinue }: PhotoRevealSceneProps) {
 
   return (
     <div
-      className="scene relative overflow-hidden flex flex-col items-center justify-between px-5 py-6 sm:py-10"
+      className="scene relative overflow-y-auto overflow-x-hidden hide-scrollbar flex flex-col items-center justify-between px-5 pt-16 pb-8 sm:pb-10"
       style={{
         minHeight: "var(--vh-screen)",
         background:
@@ -241,28 +241,26 @@ export function PhotoRevealScene({ onContinue }: PhotoRevealSceneProps) {
 
             {/* Bottom Caption Pill */}
             <div
-              className="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center justify-between px-3 py-1.5 rounded-lg"
+              className="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg"
               style={{
-                background: "rgba(14, 7, 12, 0.82)",
+                background: "rgba(14, 7, 12, 0.84)",
                 backdropFilter: "blur(10px)",
                 WebkitBackdropFilter: "blur(10px)",
-                border: "1px solid rgba(212, 175, 55, 0.3)",
+                border: "1px solid rgba(212, 175, 55, 0.32)",
               }}
             >
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs">❤️</span>
-                <span
-                  style={{
-                    fontFamily: "var(--sans)",
-                    fontSize: "11px",
-                    color: "var(--gold-light)",
-                    fontWeight: 600,
-                  }}
-                >
-                  Meri Purnima 💕
-                </span>
-              </div>
-              <span className="text-xs">✨</span>
+              <span
+                className="truncate"
+                style={{
+                  fontFamily: "var(--serif)",
+                  fontStyle: "italic",
+                  fontSize: "12px",
+                  color: "var(--gold-light)",
+                }}
+              >
+                {activePhoto.caption}
+              </span>
+              <span className="text-xs shrink-0">✨</span>
             </div>
           </div>
         </div>

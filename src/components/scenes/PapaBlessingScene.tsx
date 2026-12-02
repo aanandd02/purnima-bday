@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { storyConfig } from "@/lib/storyConfig";
 import { haptic } from "@/lib/utils";
 import { asset } from "@/lib/assetPath";
@@ -91,7 +91,7 @@ export function PapaBlessingScene({ onContinue }: PapaBlessingSceneProps) {
 
   return (
     <div
-      className="scene overflow-y-auto overflow-x-hidden hide-scrollbar relative pb-14 pt-8 px-4 flex flex-col items-center justify-between"
+      className="scene overflow-y-auto overflow-x-hidden hide-scrollbar relative pb-14 pt-16 px-4 flex flex-col items-center justify-between"
       style={{
         minHeight: "var(--vh-screen)",
         background:

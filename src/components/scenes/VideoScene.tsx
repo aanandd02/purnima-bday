@@ -30,7 +30,7 @@ export function VideoScene({ onContinue }: VideoSceneProps) {
         }}
       >
         {/* Header */}
-        <div className="flex flex-col items-center pt-16 pb-6 px-6 text-center relative z-10">
+        <div className="flex flex-col items-center pt-20 pb-6 px-6 text-center relative z-10">
           <p
             className="text-gold/70 text-[10px] tracking-[0.35em] uppercase mb-2 font-medium"
             style={{ fontFamily: "var(--sans)" }}
@@ -99,7 +99,7 @@ export function VideoScene({ onContinue }: VideoSceneProps) {
                   priority={i < 4}
                   loading={i < 4 ? "eager" : "lazy"}
                   draggable={false}
-                  className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                  className="object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 430px) 50vw, 220px"
                 />
 
@@ -123,7 +123,7 @@ export function VideoScene({ onContinue }: VideoSceneProps) {
                     color: "var(--gold-light)",
                   }}
                 >
-                  {String(i).padStart(2, "0")}
+                  {String(i + 1).padStart(2, "0")}
                 </div>
 
                 {/* Center Play Icon Pill */}

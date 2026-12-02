@@ -1,49 +1,90 @@
 "use client";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { asset } from "@/lib/assetPath";
+import { romanticMelody } from "@/lib/romanticMelody";
 
 interface MediaViewerProps {
   items: { src: string; caption?: string; type?: "image" | "video"; poster?: string }[];
   initialIndex: number;
+  autoStartSlideshow?: boolean;
   onClose: () => void;
 }
 
-export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) {
+const emptySubscribe = () => () => {};
+
+export function MediaViewer({
+  items,
+  initialIndex,
+  autoStartSlideshow = false,
+  onClose,
+}: MediaViewerProps) {
   const [index, setIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(0);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(autoStartSlideshow);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
+  const item = items[index];
+  const isVideo = item?.type === "video";
+
   useEffect(() => {
-    setMounted(true);
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.dataset.modalOpen = "true";
     return () => {
       document.body.style.overflow = originalOverflow;
+      delete document.documentElement.dataset.modalOpen;
     };
   }, []);
 
-  const item = items[index];
+  // Duck background romantic melody while watching a video
+  useEffect(() => {
+    if (!isVideo) return;
+    romanticMelody.setDucked(true);
+    return () => romanticMelody.setDucked(false);
+  }, [isVideo]);
 
   const go = useCallback(
-    (dir: number) => {
-      const next = index + dir;
-      if (next < 0 || next >= items.length) return;
+    (dir: number, wrap = false) => {
+      setIsZoomed(false);
+      setIndex((prev) => {
+        const next = prev + dir;
+        if (wrap) {
+          return (next + items.length) % items.length;
+        }
+        if (next < 0 || next >= items.length) return prev;
+        return next;
+      });
       setDirection(dir);
-      setIndex(next);
     },
-    [index, items.length]
+    [items.length]
   );
+
+  // Auto-advance slideshow for photo collections
+  useEffect(() => {
+    if (!isPlaying || isVideo || items.length <= 1) return;
+    const timer = setInterval(() => {
+      go(1, true);
+    }, 3600);
+    return () => clearInterval(timer);
+  }, [isPlaying, isVideo, items.length, go]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") {
+        setIsPlaying(false);
+        go(1);
+      }
+      if (e.key === "ArrowLeft") {
+        setIsPlaying(false);
+        go(-1);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -57,7 +98,8 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
   const handleTouchEnd = (e: React.TouchEvent) => {
     const dx = e.changedTouches[0].clientX - touchStartX.current;
     const dy = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      setIsPlaying(false);
       go(dx < 0 ? 1 : -1);
     }
   };
@@ -82,7 +124,7 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
       onTouchEnd={handleTouchEnd}
     >
       {/* Ambient background glow matching the active media item */}
-      {item.type !== "video" && (
+      {!isVideo && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
           <Image
             key={item.src}
@@ -95,14 +137,13 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
         </div>
       )}
 
-      {/* Top Bar: Counter & Close button */}
+      {/* Top Bar: Counter, Slideshow & Close */}
       <div
-        className="relative z-20 w-full max-w-lg px-5 pt-4 pb-2 flex items-center justify-between"
+        className="relative z-20 w-full max-w-lg px-4 sm:px-5 pt-4 pb-2 flex items-center justify-between gap-2"
         style={{ paddingTop: "max(16px, env(safe-area-inset-top))" }}
       >
-        {/* Pill counter */}
         <div
-          className="px-3.5 py-1.5 rounded-full text-[11px] tracking-widest uppercase font-medium flex items-center gap-1.5"
+          className="px-3.5 py-2 rounded-full text-[11px] tracking-widest uppercase font-medium flex items-center gap-1.5"
           style={{
             background: "rgba(22, 17, 24, 0.85)",
             backdropFilter: "blur(12px)",
@@ -113,27 +154,51 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
         >
           <span className="text-[10px] text-gold/60">✦</span>
           <span>
-            {item.type === "video" ? "Video" : "Memory"} {index + 1} of {items.length}
+            {isVideo ? "Video" : "Memory"} {index + 1} / {items.length}
           </span>
         </div>
 
-        {/* Close Button */}
-        <motion.button
-          onClick={onClose}
-          whileTap={{ scale: 0.9 }}
-          aria-label="Close viewer"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-cream/70 hover:text-cream transition-colors cursor-pointer"
-          style={{
-            background: "rgba(22, 17, 24, 0.85)",
-            backdropFilter: "blur(12px)",
-            border: "1px solid rgba(212, 175, 55, 0.4)",
-            boxShadow: "0 4px 15px rgba(0,0,0,0.5)",
-          }}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </motion.button>
+        <div className="flex items-center gap-2">
+          {!isVideo && items.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              className="h-11 px-3.5 rounded-full text-[10px] uppercase tracking-[0.16em] font-sans font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+              style={{
+                background: isPlaying
+                  ? "rgba(65, 22, 36, 0.85)"
+                  : "rgba(22, 17, 24, 0.85)",
+                backdropFilter: "blur(12px)",
+                border: isPlaying
+                  ? "1px solid rgba(237, 216, 154, 0.7)"
+                  : "1px solid rgba(212, 175, 55, 0.35)",
+                color: "var(--gold-light)",
+              }}
+              aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
+            >
+              <span>{isPlaying ? "❚❚" : "▶"}</span>
+              <span>{isPlaying ? "Pause" : "Play"}</span>
+            </button>
+          )}
+
+          <motion.button
+            type="button"
+            onClick={onClose}
+            whileTap={{ scale: 0.9 }}
+            aria-label="Close viewer"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-cream/80 hover:text-cream transition-colors cursor-pointer"
+            style={{
+              background: "rgba(22, 17, 24, 0.85)",
+              backdropFilter: "blur(12px)",
+              border: "1px solid rgba(212, 175, 55, 0.4)",
+              boxShadow: "0 4px 15px rgba(0,0,0,0.5)",
+            }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </motion.button>
+        </div>
       </div>
 
       {/* Center Stage: The Media */}
@@ -142,13 +207,13 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
           <motion.div
             key={index}
             custom={direction}
-            initial={{ opacity: 0, x: direction * 50, scale: 0.97 }}
+            initial={{ opacity: 0, x: direction * 44, scale: 0.97 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: direction * -50, scale: 0.97 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, x: direction * -44, scale: 0.97 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             className="w-full h-full flex items-center justify-center relative"
           >
-            {item.type === "video" ? (
+            {isVideo ? (
               <video
                 src={item.poster ? asset(item.src) : `${asset(item.src)}#t=0.5`}
                 poster={item.poster ? asset(item.poster) : undefined}
@@ -165,8 +230,14 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
                 }}
               />
             ) : (
-              <div
-                className="relative w-full h-[58vh] max-h-[560px] max-w-md flex items-center justify-center"
+              <motion.div
+                onClick={() => {
+                  setIsPlaying(false);
+                  setIsZoomed((z) => !z);
+                }}
+                animate={{ scale: isZoomed ? 1.4 : 1 }}
+                transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                className="relative w-full h-[56vh] max-h-[560px] max-w-md flex items-center justify-center cursor-zoom-in"
                 style={{ willChange: "transform", transform: "translateZ(0)" }}
               >
                 <Image
@@ -181,7 +252,7 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
                   }}
                   unoptimized
                 />
-              </div>
+              </motion.div>
             )}
           </motion.div>
         </AnimatePresence>
@@ -189,8 +260,13 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
         {/* Desktop Side Chevron Arrows */}
         <div className="hidden md:flex absolute inset-x-8 top-1/2 -translate-y-1/2 justify-between pointer-events-none">
           <button
-            onClick={() => go(-1)}
+            type="button"
+            onClick={() => {
+              setIsPlaying(false);
+              go(-1);
+            }}
             disabled={index === 0}
+            aria-label="Previous item"
             className="w-12 h-12 rounded-full flex items-center justify-center pointer-events-auto transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
             style={{
               background: "rgba(22, 17, 24, 0.85)",
@@ -204,8 +280,13 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
             </svg>
           </button>
           <button
-            onClick={() => go(1)}
+            type="button"
+            onClick={() => {
+              setIsPlaying(false);
+              go(1);
+            }}
             disabled={index === items.length - 1}
+            aria-label="Next item"
             className="w-12 h-12 rounded-full flex items-center justify-center pointer-events-auto transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
             style={{
               background: "rgba(22, 17, 24, 0.85)",
@@ -226,7 +307,6 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
         className="relative z-20 w-full max-w-md mx-auto px-4 pt-2 pb-5 flex flex-col gap-3"
         style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}
       >
-        {/* Caption Card */}
         {item.caption && (
           <motion.div
             key={index}
@@ -235,19 +315,18 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
             transition={{ duration: 0.25 }}
             className="px-5 py-3 rounded-2xl text-center"
             style={{
-              background: "linear-gradient(135deg, rgba(26, 19, 29, 0.94) 0%, rgba(16, 12, 18, 0.97) 100%)",
+              background:
+                "linear-gradient(135deg, rgba(26, 19, 29, 0.94) 0%, rgba(16, 12, 18, 0.97) 100%)",
               backdropFilter: "blur(20px)",
               WebkitBackdropFilter: "blur(20px)",
               border: "1px solid rgba(212, 175, 55, 0.35)",
-              boxShadow: "0 12px 35px rgba(0,0,0,0.7), 0 0 20px rgba(212,175,55,0.1)",
+              boxShadow:
+                "0 12px 35px rgba(0,0,0,0.7), 0 0 20px rgba(212,175,55,0.1)",
             }}
           >
             <p
               className="text-[15px] sm:text-[16px] leading-snug italic font-serif"
-              style={{
-                fontFamily: "var(--serif)",
-                color: "var(--cream)",
-              }}
+              style={{ fontFamily: "var(--serif)", color: "var(--cream)" }}
             >
               {item.caption}
             </p>
@@ -255,12 +334,16 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
         )}
 
         {/* Mobile Navigation Controls */}
-        <div className="flex items-center justify-between px-1">
+        <div className="flex items-center justify-between px-1 gap-2">
           <motion.button
+            type="button"
             whileTap={{ scale: 0.92 }}
-            onClick={() => go(-1)}
+            onClick={() => {
+              setIsPlaying(false);
+              go(-1);
+            }}
             disabled={index === 0}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
+            className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
             style={{
               background: "rgba(22, 17, 24, 0.85)",
               border: "1px solid rgba(212, 175, 55, 0.3)",
@@ -271,15 +354,19 @@ export function MediaViewer({ items, initialIndex, onClose }: MediaViewerProps) 
             <span>Previous</span>
           </motion.button>
 
-          <span className="text-[11px] tracking-widest text-gold/60 uppercase font-sans">
-            Swipe ‹ › to browse
+          <span className="text-[10px] tracking-widest text-gold/60 uppercase font-sans text-center">
+            {!isVideo ? "Tap photo to zoom" : "Swipe ‹ ›"}
           </span>
 
           <motion.button
+            type="button"
             whileTap={{ scale: 0.92 }}
-            onClick={() => go(1)}
+            onClick={() => {
+              setIsPlaying(false);
+              go(1);
+            }}
             disabled={index === items.length - 1}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
+            className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer"
             style={{
               background: "rgba(22, 17, 24, 0.85)",
               border: "1px solid rgba(212, 175, 55, 0.3)",

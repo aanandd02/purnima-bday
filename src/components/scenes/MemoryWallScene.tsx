@@ -117,13 +117,13 @@ export function MemoryWallScene({ onContinue }: MemoryWallSceneProps) {
   const pointerStart = useRef({ x: 0, y: 0, time: 0 });
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    pointerStart.current = { x: e.clientX, y: e.clientY, time: Date.now() };
+    pointerStart.current = { x: e.clientX, y: e.clientY, time: e.timeStamp };
   };
 
   const handleItemTap = (idx: number, e: React.PointerEvent) => {
     const dx = Math.abs(e.clientX - pointerStart.current.x);
     const dy = Math.abs(e.clientY - pointerStart.current.y);
-    const dt = Date.now() - pointerStart.current.time;
+    const dt = e.timeStamp - pointerStart.current.time;
     if (dx < 8 && dy < 8 && dt < 300) {
       setViewerIndex(idx);
     }

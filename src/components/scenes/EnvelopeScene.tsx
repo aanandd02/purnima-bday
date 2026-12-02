@@ -22,11 +22,10 @@ export function EnvelopeScene({ onContinue }: EnvelopeSceneProps) {
 
   return (
     <div
-      className="w-full flex flex-col items-center justify-center relative overflow-y-auto hide-scrollbar"
+      className="w-full flex flex-col items-center justify-center relative overflow-y-auto overflow-x-hidden hide-scrollbar"
       style={{
         minHeight: "var(--vh-screen)",
         background: "var(--charcoal)",
-        overflow: "hidden",
       }}
     >
       <AnimatePresence mode="wait">
@@ -91,8 +90,8 @@ export function EnvelopeScene({ onContinue }: EnvelopeSceneProps) {
                   strokeWidth="1"
                 />
                 {/* Wax seal */}
-                <circle cx="140" cy="112" r="14" fill="#1a1a1f" stroke="rgba(201,169,110,0.5)" strokeWidth="1.5"/>
-                <text x="140" y="117" textAnchor="middle" fill="rgba(201,169,110,0.7)" fontSize="11" fontFamily="Georgia">P</text>
+                <circle cx="140" cy="112" r="16" fill="#5A1525" stroke="rgba(237,216,154,0.75)" strokeWidth="1.5"/>
+                <text x="140" y="116" textAnchor="middle" fill="rgba(248,243,236,0.92)" fontSize="10" fontFamily="Georgia">P ♥</text>
               </svg>
 
               {/* Hint text */}
@@ -153,7 +152,7 @@ export function EnvelopeScene({ onContinue }: EnvelopeSceneProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-sm px-4 py-6 sm:py-8 my-auto flex flex-col items-center"
+            className="w-full max-w-sm px-4 pt-16 pb-10 my-auto flex flex-col items-center"
           >
             {/* Paper Card */}
             <div className="letter-card w-full p-5 sm:p-7 flex flex-col gap-4 relative overflow-hidden">
@@ -162,6 +161,15 @@ export function EnvelopeScene({ onContinue }: EnvelopeSceneProps) {
               <div className="absolute top-3 right-3 text-[10px] opacity-40">❤️</div>
               <div className="absolute bottom-3 left-3 text-[10px] opacity-40">❤️</div>
               <div className="absolute bottom-3 right-3 text-[10px] opacity-40">❤️</div>
+
+              <div className="flex items-center justify-between border-b border-[rgba(212,175,55,0.18)] pb-2.5 pt-1">
+                <span className="text-[9px] uppercase tracking-[0.22em] text-gold/75 font-sans">
+                  18 October · From My Heart
+                </span>
+                <span className="text-[10px] text-rose-300/80 font-sans">
+                  P ♥ A
+                </span>
+              </div>
 
               {/* Greeting */}
               <p

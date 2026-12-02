@@ -14,7 +14,7 @@ export function LoveNoteScene({ onContinue }: LoveNoteSceneProps) {
   const [promptIdx] = useState(() => Math.floor(Math.random() * PROMPTS.length));
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
-  const [hearts, setHearts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [hearts, setHearts] = useState<{ id: number; x: number; y: number; dy: number }[]>([]);
   const heartId = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -27,6 +27,7 @@ export function LoveNoteScene({ onContinue }: LoveNoteSceneProps) {
       id: heartId.current++,
       x: 50 + (Math.random() - 0.5) * 60,
       y: 50 + (Math.random() - 0.5) * 40,
+      dy: -80 - Math.random() * 60,
     }));
     setHearts(newHearts);
     setTimeout(() => setHearts([]), 2000);
@@ -51,7 +52,7 @@ export function LoveNoteScene({ onContinue }: LoveNoteSceneProps) {
           <motion.div
             key={h.id}
             initial={{ opacity: 1, scale: 0.4, x: 0, y: 0 }}
-            animate={{ opacity: 0, scale: 1.4, x: (h.x - 50) * 2, y: -80 - Math.random() * 60 }}
+            animate={{ opacity: 0, scale: 1.4, x: (h.x - 50) * 2, y: h.dy }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.4, ease: "easeOut" }}
             className="fixed pointer-events-none z-50"

@@ -47,7 +47,7 @@ export function ReasonsScene({ onContinue }: ReasonsSceneProps) {
         }}
       />
 
-      <div className="flex flex-col items-center px-4 py-8 my-auto w-full max-w-sm relative z-10">
+      <div className="flex flex-col items-center px-4 pt-16 pb-10 my-auto w-full max-w-sm relative z-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -85,12 +85,29 @@ export function ReasonsScene({ onContinue }: ReasonsSceneProps) {
               fontFamily: "var(--serif)",
               fontStyle: "italic",
               fontSize: "clamp(12px, 3.2vw, 14px)",
-              color: "rgba(245,240,232,0.35)",
+              color: "rgba(245,240,232,0.48)",
               marginTop: 6,
             }}
           >
             Tap each one to unfold ✨
           </p>
+          <div
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] tracking-[0.2em] uppercase mt-3"
+            style={{
+              background: allOpened
+                ? "rgba(212, 175, 55, 0.18)"
+                : "rgba(212, 175, 55, 0.08)",
+              border: allOpened
+                ? "1px solid rgba(237, 216, 154, 0.55)"
+                : "1px solid rgba(212, 175, 55, 0.25)",
+              color: "var(--gold-light)",
+              fontFamily: "var(--sans)",
+            }}
+          >
+            <span>
+              {openedSet.size} / {birthdayConfig.reasons.length} Unfolded
+            </span>
+          </div>
         </motion.div>
 
         {/* Cards */}
@@ -234,7 +251,7 @@ export function ReasonsScene({ onContinue }: ReasonsSceneProps) {
                 color: "var(--gold-light)",
               }}
             >
-              You've read every one 🌹 Loving you could fill an entire lifetime of books.
+              You&rsquo;ve read every one 🌹 Loving you could fill an entire lifetime of books.
             </motion.p>
           )}
         </AnimatePresence>

@@ -163,21 +163,21 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
 
   return (
     <div
-      className="scene overflow-hidden relative"
+      className="scene overflow-y-auto overflow-x-hidden hide-scrollbar relative"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{
         minHeight: "var(--vh-screen)",
         background: "radial-gradient(ellipse at 50% 40%, #151218 0%, #08080b 100%)",
-        overflow: "hidden",
       }}
     >
-      {/* Sound Toggle Button */}
+      {/* Candle Sound Toggle Button (positioned cleanly below TopHud) */}
       <button
+        type="button"
         onClick={toggleSound}
         aria-label={isMuted ? "Unmute candle sound" : "Mute candle sound"}
-        className="absolute top-4 right-4 z-30 p-2.5 rounded-full glass-card border border-white/10 text-cream/70 hover:text-cream transition-all duration-200 hover:scale-105 active:scale-95"
-        style={{ top: "max(16px, env(safe-area-inset-top, 16px))" }}
+        className="absolute right-3.5 z-30 p-2.5 rounded-full glass-card border border-white/15 text-cream/80 hover:text-cream transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+        style={{ top: "calc(max(10px, env(safe-area-inset-top, 10px)) + 44px)" }}
       >
         <AnimatePresence mode="wait">
           {!isMuted ? (
@@ -246,7 +246,7 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
       />
 
       <div
-        className="relative z-10 flex flex-col items-center justify-between px-6 py-8 text-center safe-top safe-bottom my-auto"
+        className="relative z-10 flex flex-col items-center justify-between px-5 pt-16 pb-8 text-center safe-bottom my-auto w-full max-w-sm mx-auto"
         style={{ minHeight: "var(--vh-screen)" }}
       >
         {/* Header */}
@@ -510,11 +510,12 @@ export function CakeScene({ onBlown, audioEnabled = true }: CakeSceneProps) {
               </p>
 
               <motion.button
-                className="btn-cinematic flex items-center justify-center gap-2"
+                type="button"
+                className="btn-cinematic flex items-center justify-center gap-2 max-w-[310px]"
                 whileTap={{ scale: 0.95 }}
                 onClick={blowCandles}
               >
-                <span>Tap to cut the cake & make a wish 🎂✨</span>
+                <span>Blow Out &amp; Make a Wish 🎂✨</span>
               </motion.button>
             </motion.div>
           ) : (

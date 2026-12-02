@@ -1,7 +1,8 @@
 "use client";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { useState } from "react";
 import { birthdayConfig } from "@/lib/birthdayConfig";
+import { haptic } from "@/lib/utils";
 
 interface FinalSceneProps {
   onReplay: () => void;
@@ -34,6 +35,23 @@ function ShootingStar({ delay, top, duration }: { delay: number; top: string; du
 
 export function FinalScene({ onReplay }: FinalSceneProps) {
   const mainText = birthdayConfig.final.main;
+  const [loveBurstCount, setLoveBurstCount] = useState(0);
+
+  const sendLoveBurst = () => {
+    haptic([20, 40, 20]);
+    setLoveBurstCount((c) => c + 1);
+    import("canvas-confetti")
+      .then(({ default: confetti }) => {
+        confetti({
+          particleCount: 70,
+          spread: 80,
+          origin: { y: 0.72 },
+          colors: ["#C9A96E", "#EDD89A", "#FF8FA3", "#FFD6E0", "#FFFFFF"],
+          ticks: 180,
+        });
+      })
+      .catch(() => {});
+  };
 
   return (
     <div
@@ -41,7 +59,6 @@ export function FinalScene({ onReplay }: FinalSceneProps) {
       style={{
         minHeight: "var(--vh-screen)",
         background: "radial-gradient(ellipse at 50% 45%, rgba(65,12,25,0.92) 0%, #060408 100%)",
-        overflow: "hidden",
       }}
     >
       {/* Twinkling star field */}
@@ -86,7 +103,7 @@ export function FinalScene({ onReplay }: FinalSceneProps) {
 
       {/* Content */}
       <div
-        className="relative z-10 flex flex-col items-center justify-center gap-4 px-6 py-8 text-center safe-bottom my-auto w-full max-w-sm mx-auto"
+        className="relative z-10 flex flex-col items-center justify-center gap-4 px-5 pt-16 pb-10 text-center safe-bottom my-auto w-full max-w-sm mx-auto"
         style={{ minHeight: "var(--vh-screen)" }}
       >
         {/* Rose with soft glowing halo */}
@@ -314,17 +331,40 @@ export function FinalScene({ onReplay }: FinalSceneProps) {
           </p>
         </motion.div>
 
-        {/* Replay button */}
-        <motion.button
+        {/* Interactive Love Burst & Replay Buttons */}
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 2.65, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          onClick={onReplay}
-          className="btn-cinematic mt-5 shadow-2xl"
-          whileTap={{ scale: 0.95 }}
+          className="flex flex-col items-center gap-3 mt-4 w-full"
         >
-          {birthdayConfig.final.replay}
-        </motion.button>
+          <motion.button
+            type="button"
+            onClick={sendLoveBurst}
+            className="btn-cinematic w-full max-w-[260px]"
+            whileTap={{ scale: 0.95 }}
+          >
+            <span>
+              {loveBurstCount > 0
+                ? `Shower Love Again (${loveBurstCount}) 💖`
+                : "Shower Birthday Love 💖✨"}
+            </span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            onClick={onReplay}
+            whileTap={{ scale: 0.95 }}
+            className="min-h-[44px] px-6 py-2 rounded-full text-[11px] uppercase tracking-[0.2em] font-sans cursor-pointer transition-colors"
+            style={{
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid rgba(201,169,110,0.35)",
+              color: "var(--gold-light)",
+            }}
+          >
+            {birthdayConfig.final.replay}
+          </motion.button>
+        </motion.div>
       </div>
     </div>
   );

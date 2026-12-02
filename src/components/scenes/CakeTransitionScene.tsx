@@ -151,6 +151,13 @@ export function CakeTransitionScene({ onContinue }: CakeTransitionSceneProps) {
           <span style={{ fontSize: 13 }}>💖</span>
           <div className="w-10 h-px" style={{ background: "rgba(212,175,55,0.45)" }} />
         </motion.div>
+
+        <motion.p
+          variants={itemVariants}
+          className="mt-4 text-[10px] uppercase tracking-[0.24em] text-gold/50 font-sans"
+        >
+          Tap anywhere to continue
+        </motion.p>
       </motion.div>
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { storyConfig } from "@/lib/storyConfig";
@@ -13,21 +13,18 @@ interface AfterCelebrationSceneProps {
 
 export function AfterCelebrationScene({ onContinue }: AfterCelebrationSceneProps) {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  const [particles, setParticles] = useState<{ id: number; left: number; top: number; delay: number; dur: number; symbol: string }[]>([]);
+  const [autoSlideshow, setAutoSlideshow] = useState(false);
+
+  const particles = Array.from({ length: 14 }, (_, i) => ({
+    id: i,
+    left: ((i * 21 + 6) % 90) + 4,
+    top: ((i * 19 + 5) % 90) + 4,
+    delay: (i % 5) * 0.6,
+    dur: 3.5 + (i % 4) * 0.7,
+    symbol: i % 3 === 0 ? "✨" : i % 3 === 1 ? "🎂" : "❤️",
+  }));
 
   const photos = storyConfig.afterCelebration.photos;
-
-  useEffect(() => {
-    const items = Array.from({ length: 14 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 92 + 4,
-      top: Math.random() * 95,
-      delay: Math.random() * 3,
-      dur: 3.5 + Math.random() * 3,
-      symbol: i % 3 === 0 ? "✨" : i % 3 === 1 ? "🎂" : "❤️",
-    }));
-    setParticles(items);
-  }, []);
 
   const mediaItems = photos.map((p) => ({
     src: asset(p.src),
@@ -35,8 +32,9 @@ export function AfterCelebrationScene({ onContinue }: AfterCelebrationSceneProps
     type: "image" as const,
   }));
 
-  const handleCardClick = (idx: number) => {
+  const handleCardClick = (idx: number, autoplay = false) => {
     haptic([15, 20]);
+    setAutoSlideshow(autoplay);
     setViewerIndex(idx);
   };
 
@@ -71,7 +69,7 @@ export function AfterCelebrationScene({ onContinue }: AfterCelebrationSceneProps
           </motion.div>
         ))}
 
-        <div className="relative z-10 flex flex-col items-center px-4 pt-10 pb-8 text-center w-full max-w-md mx-auto">
+        <div className="relative z-10 flex flex-col items-center px-4 pt-16 pb-8 text-center w-full max-w-md mx-auto">
           {/* Eyebrow Pill */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -130,21 +128,39 @@ export function AfterCelebrationScene({ onContinue }: AfterCelebrationSceneProps
             {storyConfig.afterCelebration.note}
           </motion.p>
 
-          {/* Hint Badge */}
+          {/* Hint Badge + Slideshow Trigger */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.8 }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] tracking-wider uppercase font-medium mb-6"
-            style={{
-              background: "rgba(212, 175, 55, 0.08)",
-              border: "1px solid rgba(212, 175, 55, 0.25)",
-              color: "var(--gold-light)",
-            }}
+            className="flex flex-wrap items-center justify-center gap-2 mb-6"
           >
-            <span>{photos.length} Captured Moments</span>
-            <span className="text-gold/50">•</span>
-            <span>Tap to open full photo</span>
+            <div
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] tracking-wider uppercase font-medium"
+              style={{
+                background: "rgba(212, 175, 55, 0.08)",
+                border: "1px solid rgba(212, 175, 55, 0.25)",
+                color: "var(--gold-light)",
+              }}
+            >
+              <span>{photos.length} Moments</span>
+              <span className="text-gold/50">•</span>
+              <span>Tap to view</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleCardClick(0, true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] tracking-wider uppercase font-semibold cursor-pointer active:scale-95 transition-transform"
+              style={{
+                background: "rgba(124, 45, 62, 0.35)",
+                border: "1px solid rgba(220, 130, 150, 0.45)",
+                color: "#F8F3EC",
+              }}
+            >
+              <span>▶</span>
+              <span>Play Slideshow</span>
+            </button>
           </motion.div>
 
           {/* Photo Grid */}
@@ -174,7 +190,7 @@ export function AfterCelebrationScene({ onContinue }: AfterCelebrationSceneProps
                   priority={i < 2}
                   loading={i < 2 ? "eager" : "lazy"}
                   draggable={false}
-                  className="object-cover object-center group-hover:scale-106 transition-transform duration-500"
+                  className="object-cover object-[50%_20%] group-hover:scale-106 transition-transform duration-500"
                   sizes="(max-width: 430px) 160px, 190px"
                 />
 
@@ -238,7 +254,11 @@ export function AfterCelebrationScene({ onContinue }: AfterCelebrationSceneProps
         <MediaViewer
           items={mediaItems}
           initialIndex={viewerIndex}
-          onClose={() => setViewerIndex(null)}
+          autoStartSlideshow={autoSlideshow}
+          onClose={() => {
+            setViewerIndex(null);
+            setAutoSlideshow(false);
+          }}
         />
       )}
     </>

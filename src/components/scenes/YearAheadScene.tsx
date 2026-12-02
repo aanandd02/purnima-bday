@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { birthdayConfig } from "@/lib/birthdayConfig";
 import { haptic } from "@/lib/utils";
-import { audioManager } from "@/lib/audioManager";
 
 interface YearAheadSceneProps {
   onContinue: () => void;
@@ -68,6 +67,14 @@ const STAR_THEMES = [
     subtext: "For your quiet serenity 🕊️",
   },
   {
+    name: "Success",
+    color: "#FFD43B",
+    aura: "rgba(255, 212, 59, 0.45)",
+    border: "rgba(255, 212, 59, 0.75)",
+    bg: "radial-gradient(ellipse at 50% 30%, #2b1d07 0%, #150e04 55%, #060508 100%)",
+    subtext: "For every dream fulfilled 🌟",
+  },
+  {
     name: "Adventures",
     color: "#FFE066",
     aura: "rgba(255, 224, 102, 0.45)",
@@ -83,14 +90,6 @@ const STAR_THEMES = [
     bg: "radial-gradient(ellipse at 50% 30%, #260e2d 0%, #140718 55%, #060508 100%)",
     subtext: "Forever by your side 🌙",
   },
-  {
-    name: "Success",
-    color: "#FFD43B",
-    aura: "rgba(255, 212, 59, 0.45)",
-    border: "rgba(255, 212, 59, 0.75)",
-    bg: "radial-gradient(ellipse at 50% 30%, #2b1d07 0%, #150e04 55%, #060508 100%)",
-    subtext: "For every dream fulfilled 🌟",
-  },
 ];
 
 const LUXURY_EASE = [0.16, 1, 0.3, 1] as const;
@@ -100,9 +99,17 @@ export function YearAheadScene({ onContinue }: YearAheadSceneProps) {
   const [unlockedStars, setUnlockedStars] = useState<Set<number>>(new Set([0]));
   const stars = birthdayConfig.yearAhead.stars;
   const currentTheme = STAR_THEMES[activeIndex] || STAR_THEMES[0];
-  const [secretTaps, setSecretTaps] = useState(0);
+  const [, setSecretTaps] = useState(0);
   const [easterEgg2, setEasterEgg2] = useState(false);
   const easterEggShown = useRef(false);
+
+  useEffect(() => {
+    if (!easterEgg2) return;
+    document.documentElement.dataset.modalOpen = "true";
+    return () => {
+      delete document.documentElement.dataset.modalOpen;
+    };
+  }, [easterEgg2]);
 
   const handleStarTap = (i: number) => {
     haptic([20, 40, 20]);
@@ -204,7 +211,7 @@ export function YearAheadScene({ onContinue }: YearAheadSceneProps) {
 
       {/* Main Content Container */}
       <div
-        className="relative z-10 flex flex-col items-center justify-between px-4 py-6 my-auto text-center w-full max-w-sm"
+        className="relative z-10 flex flex-col items-center justify-between px-4 pt-16 pb-8 my-auto text-center w-full max-w-sm"
         style={{ minHeight: "var(--vh-screen)" }}
       >
         {/* Header Section */}
@@ -244,8 +251,8 @@ export function YearAheadScene({ onContinue }: YearAheadSceneProps) {
         </motion.div>
 
         {/* Constellation Star Map Container */}
-        <div className="relative my-4 flex items-center justify-center">
-          <div className="relative w-[310px] h-[280px]">
+        <div className="relative my-3 flex items-center justify-center w-full">
+          <div className="relative w-full max-w-[320px] aspect-[320/300]">
             {/* SVG Constellation Lines */}
             <svg
               className="absolute inset-0 pointer-events-none w-full h-full"
@@ -302,8 +309,8 @@ export function YearAheadScene({ onContinue }: YearAheadSceneProps) {
                   key={i}
                   className="absolute flex flex-col items-center cursor-pointer -translate-x-1/2 -translate-y-1/2 p-1"
                   style={{
-                    left: coord.x,
-                    top: coord.y,
+                    left: `${(coord.x / 320) * 100}%`,
+                    top: `${(coord.y / 300) * 100}%`,
                     background: "none",
                     border: "none",
                     zIndex: isSelected ? 30 : 20,

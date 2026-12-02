@@ -70,7 +70,7 @@ export function CountdownScene({ onContinue }: CountdownSceneProps) {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="relative z-10 flex flex-col items-center justify-center px-6 safe-top safe-bottom w-full max-w-sm mx-auto"
+        className="relative z-10 flex flex-col items-center justify-center px-5 pt-16 safe-bottom w-full max-w-md mx-auto"
         style={{ minHeight: "var(--vh-screen)" }}
       >
         {/* Heading */}
@@ -105,7 +105,7 @@ export function CountdownScene({ onContinue }: CountdownSceneProps) {
         </motion.div>
 
         {/* Timeline */}
-        <div className="w-full max-w-[320px] relative flex flex-col">
+        <div className="w-full max-w-[370px] relative flex flex-col">
           {milestones.map((milestone, i) => {
             const isLast = i === milestones.length - 1;
             const isMilestone2 = i === 2;
@@ -115,16 +115,16 @@ export function CountdownScene({ onContinue }: CountdownSceneProps) {
               <motion.div
                 key={i}
                 variants={itemVariants}
-                className="flex gap-4 items-start"
+                className="flex gap-3.5 items-stretch"
                 style={{
                   willChange: "transform, opacity",
                   transform: "translateZ(0)",
                 }}
               >
                 {/* Left column: icon + connector */}
-                <div className="flex flex-col items-center flex-shrink-0" style={{ width: 52 }}>
-                  <div className="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
-                    {/* GPU accelerated glow sibling (replaces animated boxShadow) */}
+                <div className="flex flex-col items-center flex-shrink-0" style={{ width: 48 }}>
+                  <div className="relative w-11 h-11 flex items-center justify-center flex-shrink-0 mt-1">
+                    {/* GPU accelerated glow sibling */}
                     {hasGlow && (
                       <motion.div
                         className="absolute inset-0 rounded-full pointer-events-none"
@@ -148,7 +148,7 @@ export function CountdownScene({ onContinue }: CountdownSceneProps) {
                     )}
 
                     <div
-                      className="relative w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
+                      className="relative w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
                       style={{
                         background: isLast
                           ? "radial-gradient(circle, rgba(180,130,50,0.45) 0%, rgba(30,18,8,0.95) 100%)"
@@ -174,71 +174,74 @@ export function CountdownScene({ onContinue }: CountdownSceneProps) {
                         transform: "translateZ(0)",
                       }}
                     >
-                      <span style={{ fontSize: 20 }}>{milestone.icon}</span>
+                      <span style={{ fontSize: 18 }}>{milestone.icon}</span>
                     </div>
                   </div>
 
                   {/* Connector line */}
                   {i < milestones.length - 1 && (
                     <div
+                      className="flex-1 min-h-[20px] my-1.5"
                       style={{
                         width: 1,
-                        height: 28,
-                        background: "linear-gradient(to bottom, rgba(201,169,110,0.4), rgba(201,169,110,0.12))",
-                        marginTop: 3,
-                        marginBottom: 3,
-                        transform: "translateZ(0)",
+                        background: "linear-gradient(to bottom, rgba(201,169,110,0.45), rgba(201,169,110,0.12))",
                       }}
                     />
                   )}
                 </div>
 
-                {/* Right column: text */}
-                <div
-                  className="pt-1 pb-10 text-left"
-                  style={{
-                    paddingBottom: i < milestones.length - 1 ? 0 : 0,
-                    willChange: "transform, opacity",
-                    transform: "translateZ(0)",
-                  }}
-                >
-                  <p
+                {/* Right column: breathable glass milestone card */}
+                <div className="flex-1 min-w-0 pb-3.5 text-left">
+                  <div
+                    className="rounded-2xl px-3.5 py-3"
                     style={{
-                      fontFamily: "var(--sans)",
-                      fontSize: "9px",
-                      letterSpacing: "0.22em",
-                      textTransform: "uppercase",
-                      color: isLast ? "var(--gold)" : "rgba(201,169,110,0.65)",
-                      marginBottom: 3,
+                      background: isLast
+                        ? "linear-gradient(145deg, rgba(42,26,22,0.85) 0%, rgba(18,12,16,0.94) 100%)"
+                        : "rgba(20, 15, 22, 0.72)",
+                      border: isLast
+                        ? "1px solid rgba(237, 216, 154, 0.45)"
+                        : "1px solid rgba(201, 169, 110, 0.16)",
+                      boxShadow: isLast
+                        ? "0 8px 26px rgba(0,0,0,0.5), 0 0 18px rgba(201,169,110,0.14)"
+                        : "0 4px 16px rgba(0,0,0,0.35)",
                     }}
                   >
-                    {milestone.date}
-                  </p>
-                  <h3
-                    style={{
-                      fontFamily: "var(--serif)",
-                      fontSize: "clamp(14px, 3.8vw, 18px)",
-                      fontWeight: isLast ? 500 : 400,
-                      color: isLast ? "var(--gold-light)" : "var(--cream)",
-                      marginBottom: 3,
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {milestone.label}
-                  </h3>
-                  <p
-                    style={{
-                      fontFamily: "var(--serif)",
-                      fontStyle: "italic",
-                      fontSize: "clamp(11px, 2.9vw, 13px)",
-                      color: "rgba(248,243,236,0.42)",
-                      lineHeight: 1.55,
-                      maxWidth: 210,
-                      marginBottom: i < milestones.length - 1 ? 8 : 0,
-                    }}
-                  >
-                    {milestone.description}
-                  </p>
+                    <p
+                      style={{
+                        fontFamily: "var(--sans)",
+                        fontSize: "9.5px",
+                        letterSpacing: "0.2em",
+                        textTransform: "uppercase",
+                        color: isLast ? "var(--gold)" : "rgba(201,169,110,0.75)",
+                        marginBottom: 4,
+                      }}
+                    >
+                      {milestone.date}
+                    </p>
+                    <h3
+                      style={{
+                        fontFamily: "var(--serif)",
+                        fontSize: "clamp(16px, 4.2vw, 19px)",
+                        fontWeight: isLast ? 500 : 400,
+                        color: isLast ? "var(--gold-light)" : "var(--cream)",
+                        marginBottom: 4,
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {milestone.label}
+                    </h3>
+                    <p
+                      style={{
+                        fontFamily: "var(--serif)",
+                        fontStyle: "italic",
+                        fontSize: "clamp(12.5px, 3.3vw, 14px)",
+                        color: "rgba(248,243,236,0.68)",
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {milestone.description}
+                    </p>
+                  </div>
                 </div>
               </motion.div>
             );

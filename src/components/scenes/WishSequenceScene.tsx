@@ -2,6 +2,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { birthdayConfig } from "@/lib/birthdayConfig";
+import { haptic } from "@/lib/utils";
 
 interface WishSequenceSceneProps {
   onContinue: () => void;
@@ -15,6 +16,7 @@ export function WishSequenceScene({ onContinue }: WishSequenceSceneProps) {
   const wishes = birthdayConfig.wishes;
 
   const advance = () => {
+    haptic(10);
     if (index < wishes.length - 1) {
       setIndex((i) => i + 1);
     } else {
@@ -24,18 +26,17 @@ export function WishSequenceScene({ onContinue }: WishSequenceSceneProps) {
 
   return (
     <div
-      className={`scene select-none relative ${!done ? "cursor-pointer" : ""}`}
+      className={`scene select-none relative overflow-y-auto overflow-x-hidden hide-scrollbar ${!done ? "cursor-pointer" : ""}`}
       onClick={() => {
         if (!done) advance();
       }}
       style={{
         minHeight: "var(--vh-screen)",
         background: "var(--charcoal)",
-        overflow: "hidden",
       }}
     >
       <div
-        className="relative z-10 flex flex-col items-center justify-center px-6 py-10 text-center w-full max-w-sm my-auto mx-auto"
+        className="relative z-10 flex flex-col items-center justify-center px-6 pt-16 pb-20 text-center w-full max-w-sm my-auto mx-auto"
         style={{ minHeight: "var(--vh-screen)" }}
       >
         {!done ? (

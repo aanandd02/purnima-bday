@@ -1,6 +1,6 @@
 "use client";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { storyConfig } from "@/lib/storyConfig";
 import { haptic } from "@/lib/utils";
@@ -136,13 +136,37 @@ export function IntroScene({ onBegin }: IntroSceneProps) {
         </span>
       ))}
 
+      {/* Subtle Top VIP Birthday Tag & Secret Hint */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.1, duration: 0.9 }}
+        className="absolute top-0 inset-x-0 z-10 flex justify-center pt-[max(16px,env(safe-area-inset-top))] pointer-events-none"
+      >
+        <div
+          className="px-3.5 py-1 rounded-full text-[9.5px] uppercase tracking-[0.22em] font-sans"
+          style={{
+            background: "rgba(18, 10, 18, 0.62)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            border: "1px solid rgba(201,169,110,0.25)",
+            color: "rgba(237,216,154,0.8)",
+          }}
+        >
+          18 October · Tap &amp; hold photo for a secret 🤍
+        </div>
+      </motion.div>
+
       {/* ── Content (Smooth staggered animation, full suspense) ── */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="relative z-10 flex flex-col items-center justify-end h-full px-6 text-center"
-        style={{ minHeight: "var(--vh-screen)", paddingBottom: "clamp(60px, 11vw, 95px)" }}
+        className="relative z-10 flex flex-col items-center justify-end h-full px-6 text-center pt-14"
+        style={{
+          minHeight: "var(--vh-screen)",
+          paddingBottom: "max(44px, env(safe-area-inset-bottom, 24px))",
+        }}
       >
         {/* Eyebrow badge */}
         <motion.div variants={itemVariants} className="flex items-center gap-3 mb-2.5">

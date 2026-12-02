@@ -20,7 +20,9 @@ import { YearAheadScene }       from "@/components/scenes/YearAheadScene";
 import { FinalScene }           from "@/components/scenes/FinalScene";
 
 import { ProgressIndicator }    from "@/components/ui/ProgressIndicator";
+import { TopHud }               from "@/components/ui/TopHud";
 import { FloatingPetals }       from "@/components/ui/FloatingPetals";
+import { romanticMelody }       from "@/lib/romanticMelody";
 import { haptic }               from "@/lib/utils";
 
 // ── Scene order ───────────────────────────────────────────
@@ -65,6 +67,31 @@ const SCENE_ORDER: Scene[] = [
 const PROGRESS_SCENES: Scene[] = SCENE_ORDER.filter(
   (s) => s !== "loading" && s !== "intro"
 );
+
+const SCENE_LABELS: Partial<Record<Scene, string>> = {
+  countdown: "Our Story",
+  photoReveal: "Moments",
+  memory: "Gallery",
+  video: "In Motion",
+  reasons: "Why You",
+  envelope: "Love Letter",
+  cakeTransition: "Make A Wish",
+  cake: "Birthday Cake",
+  celebration: "Celebration",
+  afterCelebration: "7:35 PM",
+  papaBlessing: "Blessing",
+  wishes: "Wishes",
+  yearAhead: "7 Stars",
+  final: "Forever",
+};
+
+const AUDIO_HEAVY_SCENES = new Set<Scene>([
+  "loading",
+  "intro",
+  "cake",
+  "celebration",
+  "papaBlessing",
+]);
 
 // Bidirectional smooth transitions (vertical only, prevents horizontal drift)
 const sceneVariants: Variants = {
@@ -162,6 +189,9 @@ export default function BirthdayExperience() {
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
+      // Do not navigate scenes behind an open modal/lightbox
+      if (document.documentElement.dataset.modalOpen === "true") return;
+
       const touchEndX = e.changedTouches[0].clientX;
       const touchEndY = e.changedTouches[0].clientY;
       const diffX = touchEndX - touchStartX;
@@ -182,7 +212,17 @@ export default function BirthdayExperience() {
     };
   }, [handleBack]);
 
+  // Duck background melody automatically on video/candle scenes
+  useEffect(() => {
+    const isAudioHeavy = AUDIO_HEAVY_SCENES.has(scene);
+    if (isAudioHeavy) {
+      romanticMelody.setDucked(true);
+      return () => romanticMelody.setDucked(false);
+    }
+  }, [scene]);
+
   const handleBegin = useCallback(() => {
+    void romanticMelody.enable();
     next();
   }, [next]);
 
@@ -197,31 +237,21 @@ export default function BirthdayExperience() {
   }, []);
 
   const progressIndex = PROGRESS_SCENES.indexOf(scene);
-  const showProgress = !["loading", "intro", "celebration", "final"].includes(scene);
-  const showBack = scene !== "loading" && scene !== "intro" && scene !== "final";
+  const showProgress = !["loading", "intro"].includes(scene);
+  const showBack = scene !== "loading" && scene !== "intro";
 
   return (
     <div className="phone-frame relative overflow-x-hidden" key={key}>
-      {/* Invisible Back Touch Area (Zero visual distraction, full back functionality) */}
-      {showBack && (
-        <div
-          className="fixed z-50 w-full max-w-[430px] pointer-events-none px-4"
-          style={{
-            left: "50%",
-            transform: "translateX(-50%)",
-            top: "max(10px, env(safe-area-inset-top, 10px))",
-          }}
-        >
-          <button
-            onClick={handleBack}
-            className="pointer-events-auto w-16 h-12 opacity-0 cursor-default"
-            aria-label="Previous scene"
-            tabIndex={-1}
-          />
-        </div>
+      {/* Sleek Top HUD (Back pill, Chapter badge, Romantic Music toggle) */}
+      {scene !== "loading" && scene !== "intro" && (
+        <TopHud
+          showBack={showBack}
+          onBack={handleBack}
+          sceneLabel={SCENE_LABELS[scene]}
+        />
       )}
 
-      {/* Progress */}
+      {/* Top Gold Progress Bar */}
       <ProgressIndicator
         current={progressIndex}
         total={PROGRESS_SCENES.length}
